@@ -149,7 +149,9 @@ const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const get=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch{return[]}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const src=$('main .stop li'),by=id=>src.find(l=>l.dataset.id===id);let pins=get('mrp.fixados').filter(by),rec=get('mrp.recentes').filter(by),cur=-1,tt;
 root.classList.add('js');$('.search,.find,.fav').forEach(e=>e.hidden=false);
-const h=new Date().getHours();I('hi').textContent=(h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+'! O que você precisa?';
+// Saudação no horário de Brasília; confere a cada 30 s e sempre que a pessoa volta para a página
+const oi=()=>{const h=+new Intl.DateTimeFormat('en-US',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()),t=(h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+'! O que você precisa?';if(I('hi').textContent!==t)I('hi').textContent=t};
+oi();setInterval(oi,30000);addEventListener('pageshow',oi);addEventListener('focus',oi);document.addEventListener('visibilitychange',oi);
 const fill=(ul,ls)=>ul.replaceChildren(...ls.map(l=>{const c=l.cloneNode(true);c.querySelector('b').textContent=l.dataset.n;return c}));
 // Busca dentro das bibliotecas: usa a pesquisa do próprio SharePoint, com o login e as permissões da pessoa
 const libs=$('#procedimentos .stop:not(#docs) li').map(l=>{const u=l.querySelector('a').href.split('/Forms/')[0];return{n:l.querySelector('b').textContent,u,s:u.slice(0,u.lastIndexOf('/'))}});
